@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>会议室门牌管理</title>
+  <style>
+    :root{font-family:Inter,"Microsoft YaHei",sans-serif;color:#172033;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}
+    header{height:68px;background:#101827;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px}header h1{font-size:20px;margin:0}header span{color:#9aa7ba;font-size:13px}
+    .page{display:grid;grid-template-columns:360px 1fr;gap:22px;padding:22px;max-width:1600px;margin:auto}.card{background:#fff;border:1px solid #e3e8f0;border-radius:16px;padding:20px;box-shadow:0 5px 18px #18253b0b}
+    h2{font-size:17px;margin:0 0 16px}label{font-size:13px;color:#657086;display:block;margin:14px 0 7px}.row{display:flex;gap:10px}.row>*{flex:1}input,select,button{font:inherit;border-radius:9px;border:1px solid #d7deea;padding:10px 12px;width:100%;background:#fff}input[type=color]{padding:3px;height:42px}input[type=range]{padding:0}button{cursor:pointer;font-weight:600}.primary{background:#356df3;color:#fff;border-color:#356df3}.danger{color:#d34b4b}.muted{color:#8290a5;font-size:12px;line-height:1.6}.status{margin-top:12px;font-size:13px;min-height:20px}.ok{color:#198754}.error{color:#d33f49}.hidden{display:none!important}
+    .addresses{background:#f4f7fc;border-radius:10px;padding:10px 12px;margin-top:10px}.address{font:13px Consolas,monospace;padding:4px 0;user-select:all}.workspace{min-width:0}.toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.scope{display:flex;gap:10px;align-items:center}.scope select{width:260px}.actions{display:flex;gap:9px}.actions button{width:auto}
+    .preview-shell{background:#111827;border-radius:18px;padding:10px;box-shadow:0 20px 55px #13203926}.preview{aspect-ratio:16/9;border-radius:11px;overflow:hidden;background:#0d1117 center/cover;color:white;position:relative}.overlay{position:absolute;inset:0;background:#0d1117;opacity:.35}.screen{position:absolute;inset:0;display:flex;gap:22px;padding:28px}.main{flex:1;display:flex;flex-direction:column;min-width:0}.agenda{width:38%;background:#161b22dd;border-radius:18px;padding:20px}.state{font-size:15px;color:#27ae60}.room{font-size:29px;font-weight:750;margin-top:14px}.capacity,.sub{font-size:13px;color:#9ba7b4;margin-top:6px}.current{margin-top:36px}.topic{font-size:25px;font-weight:700}.next{background:#161b22dd;border-radius:14px;padding:15px}.agenda h3{margin:0 0 14px;font-size:18px}.meeting{padding:10px;border-radius:9px;margin-bottom:7px;background:#ffffff0a}.meeting b{font-size:13px}.meeting small{display:block;color:#9ba7b4;margin-top:4px}.login{max-width:430px;margin:80px auto}.login h2{font-size:23px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:1000px){.page{grid-template-columns:1fr}.preview{min-width:680px}.preview-shell{overflow:auto}}
+  </style>
+</head>
+<body>
+<header><h1>会议室门牌管理中心</h1><span id="headAddress">正在读取服务器地址…</span></header>
+<main id="login" class="login card">
+  <h2>进入管理后台</h2><p class="muted">使用服务器配置文件中的管理员 PIN。PIN 只会用于本次浏览器会话。</p>
+  <label>管理员 PIN</label><input id="pin" type="password" autocomplete="current-password" placeholder="请输入管理员 PIN">
+  <button class="primary" style="margin-top:14px" onclick="login()">登录并读取会议室</button><div id="loginStatus" class="status"></div>
+</main>
+<main id="app" class="page hidden">
+  <aside>
+    <section class="card">
+      <h2>服务器连接地址</h2><p class="muted">在小面板首次设置时，填写与面板处于同一网络的地址。</p><div id="addresses" class="addresses"></div>
+    </section>
+    <section class="card" style="margin-top:18px">
+      <h2>显示效果</h2>
+      <div class="grid">
+        <div><label>背景色</label><input id="background_color" type="color"></div><div><label>卡片颜色</label><input id="panel_color" type="color"></div>
+        <div><label>主文字</label><input id="text_color" type="color"></div><div><label>次要文字</label><input id="secondary_text_color" type="color"></div>
+        <div><label>主题色</label><input id="theme_color" type="color"></div>
+        <div><label>空闲中状态</label><input id="available_status_color" type="color"></div>
+        <div><label>会议中状态</label><input id="in_use_status_color" type="color"></div>
+        <div><label>即将开始状态</label><input id="upcoming_status_color" type="color"></div>
+      </div>
+      <label>背景图片（JPG / PNG / WebP，小于 10MB）</label><div class="row"><input id="background" type="file" accept="image/jpeg,image/png,image/webp"><button onclick="uploadImage()">上传</button></div>
+      <label>背景遮罩 <span id="overlayValue"></span></label><input id="background_overlay" type="range" min="0" max="0.9" step="0.05">
+      <label>今日日程位置</label><select id="agenda_side"><option value="right">右侧</option><option value="left">左侧</option></select>
+      <label>日程栏宽度 <span id="widthValue"></span></label><input id="agenda_width_percent" type="range" min="25" max="50" step="1">
+      <label>主要信息位置</label><select id="main_vertical_alignment"><option value="space_between">上下分布</option><option value="top">靠上</option><option value="center">居中</option></select>
+      <label>屏幕边距 <span id="paddingValue"></span></label><input id="content_padding" type="range" min="12" max="64" step="2">
+      <div id="configStatus" class="status"></div>
+    </section>
+  </aside>
+  <section class="workspace">
+    <div class="toolbar">
+      <div class="scope"><strong>配置范围</strong><select id="scope" onchange="loadConfig()"><option value="global">全部会议室（统一配置）</option></select><span id="inherit" class="muted"></span></div>
+      <div class="actions"><button id="reset" class="danger hidden" onclick="resetOverride()">恢复统一配置</button><button class="primary" onclick="saveConfig()">保存并下发</button></div>
+    </div>
+    <div class="preview-shell"><div id="preview" class="preview"><div id="overlay" class="overlay"></div><div id="screen" class="screen">
+      <div id="mainPanel" class="main"><div><div style="text-align:center"><div style="font-size:46px;font-weight:800;line-height:1">09:48</div><div class="capacity" style="margin-top:8px">2026年8月21日　星期五</div></div><div class="current" style="margin-top:24px"><div class="room">620 会议室</div><div class="capacity">可容纳 20 人</div><div class="state" style="font-size:24px;font-weight:750;margin-top:20px">● 会议中</div><div class="topic" style="margin-top:16px">产品项目进度评审</div><div class="sub">10:00 – 11:00 · 1 小时</div></div></div><div class="next"><div class="capacity">下一场会议</div><div style="font-size:18px;font-weight:700;margin-top:7px">研发周会</div><div class="sub">14:00 – 15:00</div></div></div>
+      <div id="agenda" class="agenda"><h3>今日日程</h3><div class="meeting"><b>10:00　产品项目进度评审</b><small>至 11:00 · 张三</small></div><div class="meeting"><b>14:00　研发周会</b><small>至 15:00 · 李四</small></div><div class="meeting"><b>16:30　客户方案沟通</b><small>至 17:30 · 王五</small></div></div>
+    </div></div></div>
+    <p class="muted">预览按 16:9 横屏显示。保存后，已绑定的小面板会在下一次刷新时自动应用，通常不超过 30 秒。</p>
+  </section>
+</main>
+<script>
+let pin='', config={}, serverInfo={}; const ids=['background_color','panel_color','text_color','secondary_text_color','theme_color','available_status_color','in_use_status_color','upcoming_status_color','background_overlay','agenda_side','agenda_width_percent','main_vertical_alignment','content_padding'];
+async function api(path, options={}){options.headers={...(options.headers||{}),'X-Admin-Pin':pin};const r=await fetch(path,options);if(!r.ok){let m=await r.text();try{m=JSON.parse(m).detail}catch{}throw Error(m)}return r.status===204?null:r.json()}
+async function loadServerInfo(){serverInfo=await fetch('/api/v1/server-info').then(r=>r.json());document.getElementById('headAddress').textContent=serverInfo.addresses.find(x=>!x.includes('127.0.0.1'))||serverInfo.addresses[0];document.getElementById('addresses').innerHTML=serverInfo.addresses.map(x=>`<div class="address">${x}</div>`).join('')}
+async function login(){pin=document.getElementById('pin').value;const s=document.getElementById('loginStatus');try{const rooms=await api('/api/v1/admin/rooms');const select=document.getElementById('scope');rooms.forEach(r=>select.add(new Option(`${r.name}${r.capacity?`（${r.capacity}人）`:''}`,r.room_id)));document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');await loadConfig()}catch(e){s.className='status error';s.textContent=e.message.includes('PIN')?'管理员 PIN 不正确':e.message}}
+async function loadConfig(){const scope=document.getElementById('scope').value;try{const data=await api(`/api/v1/admin/display-config/${encodeURIComponent(scope)}`);config=data.config;ids.forEach(id=>document.getElementById(id).value=config[id]);const inherited=scope!=='global'&&!data.has_override;document.getElementById('inherit').textContent=inherited?'当前继承统一配置':'已单独配置';document.getElementById('reset').classList.toggle('hidden',scope==='global'||inherited);render()}catch(e){show(e.message,true)}}
+function collect(){ids.forEach(id=>{let v=document.getElementById(id).value;if(['background_overlay'].includes(id))v=Number(v);if(['agenda_width_percent','content_padding'].includes(id))v=parseInt(v);config[id]=v});return config}
+function render(){collect();const p=document.getElementById('preview'),o=document.getElementById('overlay'),a=document.getElementById('agenda'),s=document.getElementById('screen'),m=document.getElementById('mainPanel');p.style.backgroundColor=config.background_color;p.style.backgroundImage=config.background_image_url?`url(${config.background_image_url})`:'none';o.style.background=config.background_color;o.style.opacity=config.background_overlay;s.style.padding=`${config.content_padding}px`;s.style.flexDirection=config.agenda_side==='left'?'row-reverse':'row';a.style.width=`${config.agenda_width_percent}%`;a.style.background=config.panel_color+'DD';document.querySelector('.next').style.background=config.panel_color+'DD';p.style.color=config.text_color;document.querySelectorAll('.capacity,.sub,.meeting small').forEach(x=>x.style.color=config.secondary_text_color);document.querySelector('.state').style.color=config.in_use_status_color;m.style.justifyContent={top:'flex-start',center:'center',space_between:'space-between'}[config.main_vertical_alignment];if(config.main_vertical_alignment!=='space_between')document.querySelector('.next').style.marginTop='28px';else document.querySelector('.next').style.marginTop='0';document.getElementById('overlayValue').textContent=Math.round(config.background_overlay*100)+'%';document.getElementById('widthValue').textContent=config.agenda_width_percent+'%';document.getElementById('paddingValue').textContent=config.content_padding+'px'}
+async function saveConfig(){try{collect();config=await api(`/api/v1/admin/display-config/${encodeURIComponent(document.getElementById('scope').value)}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(config)});show('已保存，小面板将在 30 秒内更新');await loadConfig()}catch(e){show(e.message,true)}}
+async function uploadImage(){const f=document.getElementById('background').files[0];if(!f)return show('请先选择背景图片',true);const form=new FormData();form.append('image',f);try{config=await api(`/api/v1/admin/display-config/${encodeURIComponent(document.getElementById('scope').value)}/background`,{method:'POST',body:form});show('背景图片上传成功，请点击“保存并下发”确认其他设置');render()}catch(e){show(e.message,true)}}
+async function resetOverride(){if(!confirm('确认恢复为全部会议室的统一配置？'))return;try{await api(`/api/v1/admin/display-config/${encodeURIComponent(document.getElementById('scope').value)}`,{method:'DELETE'});await loadConfig();show('已恢复统一配置')}catch(e){show(e.message,true)}}
+function show(message,error=false){const s=document.getElementById('configStatus');s.className='status '+(error?'error':'ok');s.textContent=message}
+ids.forEach(id=>document.addEventListener('input',e=>{if(e.target.id===id)render()}));document.getElementById('pin').addEventListener('keydown',e=>{if(e.key==='Enter')login()});loadServerInfo();
+</script>
+</body></html>
