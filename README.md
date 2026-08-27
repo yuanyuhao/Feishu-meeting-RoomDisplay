@@ -72,6 +72,10 @@
 - 上传背景图
 - 调整主题色和信息显示位置
 
+APK终端面板，点击「时间」7次，可以进入管理界面
+<img width="726" height="492" alt="image" src="https://github.com/user-attachments/assets/d47de456-ec22-42b6-9980-a607f5eede42" />
+
+
 ## 适合哪些场景？
 
 这个项目比较适合：
